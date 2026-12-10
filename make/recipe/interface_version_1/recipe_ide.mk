@@ -134,7 +134,7 @@ ewarm8_recipe_data_file:
 ewarm8: ewarm8_recipe_data_file
 
 ifeq ($(_MTB_RECIPE__IS_DIE_PSC3),true)
-_MTB_RECIPE__CMSIS_ARCH_NAME:=CAT1B_DFP
+_MTB_RECIPE__CMSIS_ARCH_NAME:=PSC3xxx_DFP
 else
 _MTB_RECIPE__CMSIS_ARCH_NAME:=AIROC_DFP
 endif

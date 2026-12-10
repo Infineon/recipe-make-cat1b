@@ -1,5 +1,5 @@
         {
-            "name": "&&MTB_COMBINE_SIGN_&&IDX&&_CONFIG_NAME&& Launch PSoC C3 CM33 (JLink)",
+            "name": "Launch PSoC C3 CM33 (JLink)",
             "type": "cortex-debug",
             "request": "launch",
             "cwd": "${workspaceFolder}",
@@ -45,7 +45,7 @@
         // executable matches the image in the chip exactly, or else strange things can happen
         // with breakpoints, variables, etc.
         {
-            "name": "&&MTB_COMBINE_SIGN_&&IDX&&_CONFIG_NAME&& Attach PSoC C3 CM33 (JLink)",
+            "name": "Attach PSoC C3 CM33 (JLink)",
             "type": "cortex-debug",
             "request": "attach",
             "cwd": "${workspaceFolder}",

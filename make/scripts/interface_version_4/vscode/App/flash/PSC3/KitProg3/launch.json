@@ -62,7 +62,7 @@
                 "starti"
             ],
             // svdFile is optional, it can be very large.
-            "svdFile": "&&_MTB_RECIPE__SVD_FILE_NAME&&",
+            "svdFile": "&&_MTB_RECIPE__APPLICATION_SVD_FILE_NAME&&",
             "breakAfterReset": true,
             "runToEntryPoint": "main",    // Specifies application entry point name where program will halt
             "preLaunchTask": "Build",    // Set this to run a task from tasks.json

@@ -28,7 +28,7 @@ MTB_RECIPE__IDE_SUPPORTED:=eclipse vscode uvision5 ewarm8
 
 _MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION=interface_version_4
 _MTB_RECIPE__IDE_RECIPE_DIR:=$(MTB_TOOLS__RECIPE_DIR)/make/recipe/$(_MTB_RECIPE__IDE_EXPORT_INTERFACE_VERSION)
-ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
+ifneq (,$(filter KitProg3 JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)))
 _MTB_RECIPE__HIDE_ADVANCED_PROGRAM:=false
 endif
 include $(_MTB_RECIPE__IDE_RECIPE_DIR)/recipe_ide_common.mk
@@ -37,7 +37,6 @@ include $(_MTB_RECIPE__IDE_RECIPE_DIR)/recipe_ide_common.mk
 ifeq ($(_MTB_RECIPE__IS_DIE_PSC3),true)
 ifneq ($(CY_DBG_CERTIFICATE_PATH),)
 CY_DBG_CERTIFICATE_PATH_APPLICATION:=$(CY_DBG_CERTIFICATE_PATH)
-_USER_DEFINED_CERT=true
 else
 CY_DBG_CERTIFICATE_PATH:=./packets/debug_token.bin
 CY_DBG_CERTIFICATE_PATH_APPLICATION:=./packets/debug_token.bin
@@ -140,11 +139,11 @@ ifeq ($(MTB_COMBINE_SIGN_$(_MTB_RECIPE__IDE_PRJ_DIR_NAME)_HEX_FILES),)
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/any=.mtbLaunchConfigs)
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/flash/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/any=.mtbLaunchConfigs)
 endif
-ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),KitProg3)
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/CM33/$(_MTB_RECIPE__IDE_TEMPLATE_SUBDIR)/KitProg3/advanced=.mtbLaunchConfigs)
+ifneq (,$(filter KitProg3 JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)))
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/Proj/advanced=.mtbLaunchConfigs)
 ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
 ifneq (,$(_MTB_RECIPE__IS_FIRST_PRJ))
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/eclipse/App/$(_MTB_RECIPE__IDE_TEMPLATE_SUBDIR)/KitProg3/advanced=../.mtbLaunchConfigs)
+	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEMPLATE_META_DATA_FILE),TEMPLATE_REPLACE=$(_MTB_RECIPE__IDE_RECIPE_DIR)/App/advanced=../.mtbLaunchConfigs)
 endif
 endif
 endif
@@ -184,16 +183,6 @@ ifneq ($(filter NON_SECURE,$(VCORE_ATTRS)),)
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__SYM_FILE_NS&&=$(_MTB_RECIPE__ECLIPSE_SYM_FILE))
 else
 	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__SYM_FILE_S&&=$(_MTB_RECIPE__ECLIPSE_SYM_FILE))
-endif
-ifeq ($(_MTB_RECIPE__IS_DIE_CYW20829),true)
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__QSPI_FLM_FOR_PGMGUI&&=$(call mtb__path_normalize,$(MTB_TOOLS__PRJ_DIR)/$(patsubst %/,%,$(CY_QSPI_FLM_DIR_OUTPUT))/CYW208xx_SMIF.FLM))
-else
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__QSPI_FLM_FOR_PGMGUI&&=)
-endif
-ifeq ($(_USER_DEFINED_CERT),true)
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__DBG_CERT_PATH_ABS&&=$(CY_DBG_CERTIFICATE_PATH))
-else
-	$(call mtb__file_append,$(_MTB_RECIPE__IDE_TEXT_DATA_FILE),&&_MTB_RECIPE__DBG_CERT_PATH_ABS&&=$(call mtb__path_normalize,$(MTB_TOOLS__PRJ_DIR)/$(CY_DBG_CERTIFICATE_PATH)))
 endif
 
 .PHONY: recipe_eclipse_meta_replacement_data_file_common recipe_eclipse_text_replacement_data_file
@@ -302,7 +291,7 @@ endif
 # UV
 ##############################################
 ifeq ($(_MTB_RECIPE__IS_DIE_PSC3),true)
-_MTB_RECIPE__CMSIS_ARCH_NAME:=CAT1B_DFP
+_MTB_RECIPE__CMSIS_ARCH_NAME:=PSC3xxx_DFP
 else
 _MTB_RECIPE__CMSIS_ARCH_NAME:=AIROC_DFP
 endif
@@ -312,8 +301,14 @@ _MTB_RECIPE__CMSIS_VENDOR_ID:=7
 _MTB_RECIPE__CMSIS_PNAME:=Cortex-M33
 
 # Debug and program ini files
-ifneq ($(_MTB_RECIPE__IS_DIE_PSC3),)
-ifeq ($(SECURED_BOOT),TRUE)
+ifneq (,$(_MTB_RECIPE__IS_DIE_PSC3))
+ifneq (,$(COMBINE_SIGN_JSON))
+ifneq (,$(_MTB_RECIPE__IS_MULTI_CORE_APPLICATION))
+_MTB_RECIPE__PROGRAM_INI_CONTENT:=LOAD ..\build\app_combined.hex
+else
+_MTB_RECIPE__PROGRAM_INI_CONTENT:=LOAD .\build\last_config\$(APPNAME).hex
+endif
+else ifeq ($(SECURED_BOOT),TRUE)
 _MTB_RECIPE__PROGRAM_INI_CONTENT:=LOAD $$L\..\build\$(TARGET)\Debug\$(APPNAME).hex
 else
 _MTB_RECIPE__PROGRAM_INI_CONTENT:=LOAD $$L%L 0x20000000
@@ -384,7 +379,6 @@ _MTB_RECIPE__VSCODE_CS_TASKS_JSON:=$(_MTB_RECIPE__IDE_CORE_SCRIPT_DIR)/vscode/ta
 _MTB_RECIPE__VSCODE_CS_LAUNCH_JSON:=$(_MTB_RECIPE__IDE_TEMPLATE_DIR)/vscode/$(MTB_RECIPE__CORE)/$(_MTB_RECIPE__IDE_TEMPLATE_SUBDIR)/$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)/launch_combine_sign.json
 
 _MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE=$(MTB_TOOLS__OUTPUT_CONFIG_DIR)/eclipse_combine_sign_meta_data.txt
-_MTB_RECIPE__ECLIPSE_CS_DST_BASE_NAME:=.mtbLaunchConfigs/$(_MTB_RECIPE__ECLIPSE_APPLICATION_NAME).&&MTB_COMBINE_SIGN_&&IDX&&_CONFIG_NAME&&
 
 eclipse_generate: MTB_CORE__EXPORT_CMDLINE += -metadata $(_MTB_RECIPE__ECLIPSE_COMBINE_SIGN_META_DATA_FILE)
 eclipse_generate: recipe_eclipse_combine_sign_meta

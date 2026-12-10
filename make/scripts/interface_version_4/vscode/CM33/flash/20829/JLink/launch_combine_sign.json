@@ -1,5 +1,5 @@
         {
-            "name": "&&MTB_COMBINE_SIGN_&&IDX&&_CONFIG_NAME&& Launch CYW20829 CM33 (JLink)",
+            "name": "Launch CYW20829 CM33 (JLink)",
             "type": "cortex-debug",
             "request": "launch",
             "cwd": "${workspaceFolder}",

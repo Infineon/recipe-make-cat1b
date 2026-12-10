@@ -28,6 +28,7 @@ ifeq ($(WHICHFILE),true)
 $(info Processing $(lastword $(MAKEFILE_LIST)))
 endif
 
+_MTB_RECIPE__ADVANCED_PROGRAM_SUPPORTS_JLINK:=true
 include $(MTB_TOOLS__RECIPE_DIR)/make/recipe/program_common.mk
 
 _MTB_RECIPE__GDB_ARGS=$(MTB_TOOLS__RECIPE_DIR)/make/scripts/gdbinit
@@ -151,7 +152,7 @@ _MTB_RECIPE__JLINK_DEBUG_ARGS=-if $(_MTB_RECIPE__PROBE_INTERFACE) -device $(_MTB
 
 CY_QSPI_FLM_DIR_OUTPUT?=$(CY_QSPI_FLM_DIR)
 
-# Advanced KitProg3 Programming extra arguments
+# Advanced Programming extra arguments
 # Use CY_DBG_CERTIFICATE_PATH if user-provided; otherwise default based on project structure.
 _MTB_RECIPE__DBG_CERT_FOR_ADVANCED_PROGRAM:=$(CY_DBG_CERTIFICATE_PATH)
 ifeq ($(_MTB_RECIPE__DBG_CERT_FOR_ADVANCED_PROGRAM),)
@@ -167,5 +168,12 @@ endif
 _MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS:=--debug-cert="$(call mtb__path_normalize,$(_MTB_RECIPE__DBG_CERT_FOR_ADVANCED_PROGRAM))"
 ifneq (,$(_MTB_RECIPE__IS_DIE_CYW20829))
 _MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS+=--qspi-flm "$(call mtb__path_normalize,$(patsubst %/,%,$(CY_QSPI_FLM_DIR_OUTPUT))/CYW208xx_SMIF.FLM)"
+endif
+
+# For J-Link, mtb-programmer accepts the J-Link device alias in place of the MPN.
+# --debug-cert and --qspi-flm are supported for J-Link as well, so the extra
+# arguments are identical to the KitProg3 ones.
+ifeq ($(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR),JLink)
+_MTB_RECIPE__ADVANCED_PROGRAM_MPN:=$(_MTB_RECIPE__JLINK_DEVICE_CFG)
 endif
 

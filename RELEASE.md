@@ -16,6 +16,15 @@ This release of the AIROC™ CYW20829 and PSOC™ Control C3 GNU make build reci
     * LLVM Embedded Toolchain for Arm
 
 ### What Changed?
+#### v2.10.0
+* Added DWARF debug information for ARM assembler sources (.s and .S) in Debug configurations to enable source-level assembly debugging.
+* Renamed the Advanced KitProg3 Programming configuration to Advanced Programming and extended it to J-Link probes.
+* Fixed the VS Code Advanced Programming task terminating ModusToolbox™ Programmer when its terminal closes on macOS/Linux.
+* Corrected the PSOC™ Control C3 uVision programming address to avoid an unnecessary C-bus-to-S-bus shift.
+* Updated the PSOC™ Control C3 CMSIS DFP used by Keil uVision exports to `PSC3xxx_DFP`.
+* Fixed application-level SVD paths and incomplete VS Code launch configurations for PSOC™ Control C3 projects.
+* Updated Eclipse, VS Code, and uVision exports for the revised signer/combiner flow.
+
 #### v2.9.1
 * Fixed soft-float configuration for ARM and IAR toolchains. `VFP_SELECT=softfloat` builds no longer select the FPv5-SP hardware FPU.
 * Updated IAR toolchain flags to stop forcing --no_dwarf4 and use the compiler default DWARF format.
@@ -87,7 +96,7 @@ This version of the AIROC™ CYW20829 and PSOC™ Control C3 build system was va
 
 | Software and Tools                        | Version |
 | :---                                      | :----:  |
-| ModusToolbox™ Software Environment        | 3.8     |
+| ModusToolbox™ Software Environment        | 3.9     |
 | GCC Compiler                              | 14.2.1  |
 | IAR Compiler                              | 9.70.2  |
 | ARM Compiler                              | 6.22    |
